@@ -1,0 +1,10 @@
+services:
+  smaro-radiologists:
+    container_name: smaro-radiologists
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "4175:80"
+    environment:
+      - NODE_ENV=production

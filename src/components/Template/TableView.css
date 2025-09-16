@@ -1,0 +1,20 @@
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td,
+th {
+  text-align: left;
+  padding: 8px;
+  font-size: 16px;
+}
+
+tr:nth-child(odd) {
+  background-color: #f8f9fa;
+}
+
+tr:nth-child(even) {
+  background-color: #ffffff !important;
+}

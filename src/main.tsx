@@ -1,0 +1,26 @@
+import React from "react";
+import { Provider } from "react-redux";
+import ReactDOM from "react-dom/client";
+import { PersistGate } from "redux-persist/integration/react";
+
+import App from "./App";
+import { persistor, store } from "./store/store";
+
+import "./index.css";
+import "@fontsource/inter";
+import "@fontsource/inter/100.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/700.css";
+import SocketProvider from "./store/context/SocketProvider";
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <SocketProvider>
+      <Provider store={store}>
+        <PersistGate persistor={persistor}>
+          <App />
+        </PersistGate>
+      </Provider>
+    </SocketProvider>
+  </React.StrictMode>,
+);

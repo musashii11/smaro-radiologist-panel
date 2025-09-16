@@ -1,0 +1,87 @@
+pipeline {
+
+    agent { label "dev-jenkins" }
+
+    environment {
+        TARGET_DIR = '/var/www/html/dev-radiologists.smaro.app/'
+    }
+
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+              checkout scm
+            }
+        }
+
+
+        stage('Prepare Environment') { // New stage to create .env.production file
+            steps {
+                script {
+                    sh '''
+                    echo "VITE_BASE_URL=$VITE_BASE_URL" > .env.production
+                    echo "VITE_OHIF_SERVER_URL=$VITE_OHIF_SERVER_URL" >> .env.production
+                    echo "VITE_ML_API_BASE_URL=$VITE_ML_API_BASE_URL" >> .env.production
+                    echo "VITE_AWS_BUCKET_URL=$VITE_AWS_BUCKET_URL" >> .env.production
+                    echo "VITE_SOCKET_SERVER_URL=$VITE_SOCKET_SERVER_URL" >> .env.production
+                    echo "VITE_LOCAL_BASE_URL=$VITE_LOCAL_BASE_URL" >> .env.production
+                    echo "VITE_ADMIN_PANEL_URL=$VITE_ADMIN_PANEL_URL" >> .env.production
+                    echo "VITE_DIAGNOSTICS_PANEL_URL=$VITE_DIAGNOSTICS_PANEL_URL" >> .env.production
+                    echo "VITE_RADIOLOGIST_PANEL_URL=$VITE_RADIOLOGIST_PANEL_URL" >> .env.production 
+                    echo "VITE_IMAGE_SERVICES_URL=$VITE_IMAGE_SERVICES_URL" >> .env.production
+                    '''
+                }
+            }
+        }
+
+
+        stage('Install Dependencies') {
+            steps {
+                echo "Installing dependencies..."
+                sh """
+                    yarn
+                """
+            }
+        }
+
+        stage('Build Project') {
+            steps {
+                echo "Building the project..."
+                sh """
+                    cat .env.production
+                    yarn build
+                """
+            }
+        }
+
+    stage('Deploy to Server') {
+
+        steps {
+
+            echo "Deploying the project to the target directory..."
+
+            sh """
+
+                cat .env.production    
+
+                echo 'jenkins' | sudo -S chown -R jenkins:jenkins ${TARGET_DIR}
+
+                echo 'jenkins' | sudo -S chmod -R 775 ${TARGET_DIR}
+
+                rsync -av --delete dist/* ${TARGET_DIR}
+
+                echo 'jenkins' | sudo -S chown -R jenkins:jenkins ${TARGET_DIR}
+
+                echo 'jenkins' | sudo -S chmod -R 775 ${TARGET_DIR}
+
+            """
+
+        }
+
+    }
+
+
+    }
+
+
+   }
